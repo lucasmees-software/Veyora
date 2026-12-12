@@ -813,6 +813,7 @@ REVOKE ALL ON
     public.subscriptions
 FROM PUBLIC, anon, authenticated;
 
+
 GRANT SELECT, INSERT, UPDATE, DELETE
 ON
     public.workout_plans,
