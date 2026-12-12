@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
-    CONSTRAINT profiles_display_name_length
+    CONSTRAINT profiles_display_name_length 
         CHECK (
             display_name IS NULL
             OR (
