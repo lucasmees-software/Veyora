@@ -1,26 +1,112 @@
 @import "tailwindcss";
 
+/* Dark mode via een klasse: next-themes zet class="dark" op <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Light mode (standaard) ---------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --background: #f7fafc; /* Cloud White */
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-elevated: #eef3f7;
+  --border: #dce5ec;
+
+  --foreground: #102c40; /* Midnight Navy */
+  --foreground-secondary: #4a6275;
+  --muted: #5b7285;
+
+  --accent: #d8ff00; /* Electric Lime */
+  --accent-hover: #c9ee00;
+  --accent-foreground: #102c40;
+  --accent-secondary: #2b7ba3;
+
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #c62828;
+
+  --ring: #102c40;
+  --elevation-card: 0 1px 2px rgb(16 44 64 / 0.06),
+    0 4px 12px rgb(16 44 64 / 0.05);
 }
 
+/* ---------- Dark mode ---------- */
+.dark {
+  color-scheme: dark;
+
+  --background: #08141e;
+  --surface: #0c1c2a;
+  --card: #102c40; /* Midnight Navy */
+  --card-elevated: #17384f;
+  --border: #24485f;
+
+  --foreground: #f7fafc; /* Cloud White */
+  --foreground-secondary: #b4c4d0;
+  --muted: #7f94a5;
+
+  --accent: #d8ff00; /* Electric Lime */
+  --accent-hover: #e3ff4d;
+  --accent-foreground: #102c40;
+  --accent-secondary: #6fb7d9;
+
+  --success: #34d399;
+  --warning: #ffb020;
+  --danger: #ff6b6b;
+
+  --ring: #d8ff00;
+  --elevation-card: none;
+}
+
+/* ---------- Tailwind-namen koppelen aan de variabelen ---------- */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-elevated: var(--card-elevated);
+  --color-border: var(--border);
+
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-muted: var(--muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-secondary: var(--accent-secondary);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
+
+  --shadow-card: var(--elevation-card);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  /* Tailwind 4 gebruikt standaard currentColor voor randen. */
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
