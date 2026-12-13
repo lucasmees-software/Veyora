@@ -1,7 +1,0 @@
-{"timestamp":"00:00:01.184","source":"Server","level":"LOG","message":"- Cache Components enabled"}
-{"timestamp":"00:00:01.184","source":"Server","level":"LOG","message":"- Partial Prefetching enabled"}
-{"timestamp":"00:00:01.184","source":"Server","level":"LOG","message":"- Experiments (use with caution):"}
-{"timestamp":"00:00:01.185","source":"Server","level":"LOG","message":"  ✓ agentFeedback"}
-{"timestamp":"00:00:01.185","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:51.173","source":"Server","level":"LOG","message":"  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: \"\\\\\\\\?\\\\C:\\\\laragon\\\\www\\\\veyora\\\\node_modules\\\\next\\\\dist\\\\compiled\\\\scheduler\")."}
-{"timestamp":"00:00:52.711","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
