@@ -1,3 +1,11 @@
+import { GoalsConsistency } from "@/features/dashboard/goals-consistency";
+import { NextWorkoutCard } from "@/features/dashboard/next-workout-card";
+import { sessions } from "@/lib/demo/data";
+import { deriveWeekDays } from "@/features/dashboard/week-days";
+import { WeekSchedule } from "@/features/dashboard/week-schedule";
+
+const sample = sessions.find((s) => s.status === "planned")!;
+
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -107,6 +115,36 @@ export default function PreviewPage() {
             error="Enter a number greater than 0."
           />
         </Card>
+      </Section>
+
+      <Section title="Dashboard states">
+        <NextWorkoutCard state={{ kind: "planned", session: sample, isToday: true }} />
+        <NextWorkoutCard state={{ kind: "planned", session: sample, isToday: false }} />
+        <NextWorkoutCard state={{ kind: "completed", done: 3, missed: 0 }} />
+        <NextWorkoutCard state={{ kind: "completed", done: 2, missed: 1 }} />
+        <NextWorkoutCard state={{ kind: "no-plan" }} />
+        <GoalsConsistency goal={{ target: null, done: 0 }} consistency={{ weeksInARow: 0, perWeek: 0 }} />
+        <GoalsConsistency goal={{ target: 3, done: 2 }} consistency={{ weeksInARow: 4, perWeek: 2.5 }} />
+        <GoalsConsistency goal={{ target: 3, done: 3 }} consistency={{ weeksInARow: 4, perWeek: 2.5 }} />
+      </Section>
+
+      <Section title="Week schedule">
+        <p className="text-sm text-foreground-secondary">
+          Past week with a missed session (week 3), no plan this week, and a
+          week where today is a rest day.
+        </p>
+        <WeekSchedule
+          days={deriveWeekDays({ sessions, weekIndex: 2, todayDay: 7 })}
+          initialDay={2}
+        />
+        <WeekSchedule
+          days={deriveWeekDays({ sessions: [], weekIndex: 9, todayDay: 4 })}
+          initialDay={4}
+        />
+        <WeekSchedule
+          days={deriveWeekDays({ sessions, weekIndex: 9, todayDay: 5 })}
+          initialDay={5}
+        />
       </Section>
 
       <Section title="Loading">

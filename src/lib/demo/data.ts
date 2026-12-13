@@ -1,3 +1,5 @@
+export type SessionStatus = "completed" | "planned" | "missed";
+
 export type DemoExercise = {
   id: string;
   name: string;
@@ -5,21 +7,64 @@ export type DemoExercise = {
   baseKg: number;
   stepKg: number;
 };
+export type PlannedExercise = {
+  exerciseId: string;
+  name: string;
+  sets: number;
+  reps: number;
+};
 export type DemoSet = { exerciseId: string; weightKg: number; reps: number };
 export type DemoSession = {
   id: string;
   weekIndex: number; // 0 = oldest week, WEEKS - 1 = current week
   day: number; // 0 = Monday
   title: string;
-  status: "completed" | "planned";
+  description: string;
+  status: SessionStatus;
+  muscles: string[];
+  plan: PlannedExercise[];
+  exerciseNames: string[];
   exerciseCount: number;
   estimatedMin: number;
-  durationMin: number; // 0 while planned
+  durationMin: number; // 0 unless completed
   sets: DemoSet[];
 };
 
 export const WEEKS = 10;
+export const DEMO_TODAY_DAY = 4; // Friday of the current demo week
 export const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export const DAY_FULL = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
+const MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+// Monday of the newest demo week. A fixed anchor keeps the demo deterministic.
+const ANCHOR = { year: 2026, month: 11, day: 7 }; // month is 0-based
+
+export function dayDate(weekIndex: number, day: number) {
+  const offset = (weekIndex - (WEEKS - 1)) * 7 + day;
+  const d = new Date(Date.UTC(ANCHOR.year, ANCHOR.month, ANCHOR.day + offset));
+  return {
+    num: d.getUTCDate(),
+    label: `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`,
+  };
+}
+
+// Swap these for real profile data once authentication exists.
+export const demoUser: { displayName: string | null } = { displayName: null };
+export const demoGoal: { sessionsPerWeek: number | null } = {
+  sessionsPerWeek: 3,
+};
 
 export const exercises: DemoExercise[] = [
   { id: "bench", name: "Bench press", muscle: "Chest", baseKg: 60, stepKg: 1.25 },
@@ -31,12 +76,29 @@ export const exercises: DemoExercise[] = [
 ];
 
 const templates = [
-  { title: "Upper body A", day: 0, ids: ["bench", "row", "ohp"] },
-  { title: "Lower body", day: 2, ids: ["squat", "deadlift"] },
-  { title: "Upper body B", day: 4, ids: ["pulldown", "bench", "row"] },
+  {
+    title: "Upper body A",
+    day: 0,
+    description: "Horizontal pressing and pulling for chest, back and shoulders.",
+    ids: ["bench", "row", "ohp"],
+  },
+  {
+    title: "Lower body",
+    day: 2,
+    description: "Squat and hinge patterns for legs and lower back.",
+    ids: ["squat", "deadlift"],
+  },
+  {
+    title: "Upper body B",
+    day: 4,
+    description: "Vertical pulling and extra pressing volume for back and chest.",
+    ids: ["pulldown", "bench", "row", "ohp"],
+  },
 ];
 
-const REPS_PER_SET = [8, 8, 7];
+const TARGET_SETS = 3;
+const TARGET_REPS = 8;
+const REPS_PER_SET = [8, 8, 7]; // what was actually logged in completed sessions
 
 // Week 5 is a lighter "deload" week, as in a real training block.
 function weightFor(ex: DemoExercise, weekIndex: number) {
@@ -45,32 +107,50 @@ function weightFor(ex: DemoExercise, weekIndex: number) {
   return Math.round((raw * factor) / 1.25) * 1.25;
 }
 
+const byId = (id: string) => exercises.find((e) => e.id === id)!;
+
 function buildSessions(): DemoSession[] {
   const sessions: DemoSession[] = [];
   for (let weekIndex = 0; weekIndex < WEEKS; weekIndex++) {
     templates.forEach((t, i) => {
       const isCurrentWeek = weekIndex === WEEKS - 1;
       const planned = isCurrentWeek && i === templates.length - 1;
+      // One missed session in week 3, so the history looks like real life.
+      const missed = weekIndex === 2 && i === 1;
+      const status: SessionStatus = planned
+        ? "planned"
+        : missed
+          ? "missed"
+          : "completed";
       const estimatedMin = 28 + t.ids.length * 9;
-      const sets: DemoSet[] = planned
-        ? []
-        : t.ids.flatMap((id) => {
-            const ex = exercises.find((e) => e.id === id)!;
-            return REPS_PER_SET.map((reps) => ({
-              exerciseId: id,
-              weightKg: weightFor(ex, weekIndex),
-              reps,
-            }));
-          });
+      const sets: DemoSet[] =
+        status === "completed"
+          ? t.ids.flatMap((id) =>
+              REPS_PER_SET.map((reps) => ({
+                exerciseId: id,
+                weightKg: weightFor(byId(id), weekIndex),
+                reps,
+              })),
+            )
+          : [];
       sessions.push({
         id: `w${weekIndex}-d${t.day}`,
         weekIndex,
         day: t.day,
         title: t.title,
-        status: planned ? "planned" : "completed",
+        description: t.description,
+        status,
+        muscles: Array.from(new Set(t.ids.map((id) => byId(id).muscle))),
+        plan: t.ids.map((id) => ({
+          exerciseId: id,
+          name: byId(id).name,
+          sets: TARGET_SETS,
+          reps: TARGET_REPS,
+        })),
+        exerciseNames: t.ids.map((id) => byId(id).name),
         exerciseCount: t.ids.length,
         estimatedMin,
-        durationMin: planned ? 0 : estimatedMin,
+        durationMin: status === "completed" ? estimatedMin : 0,
         sets,
       });
     });
@@ -102,16 +182,32 @@ export function completedWeeksVolume(count: number) {
   const start = Math.max(0, end - count);
   return Array.from({ length: end - start }, (_, i) => {
     const week = start + i;
+    const stats = weekStats(week);
+    const prev = week > 0 ? weekStats(week - 1).volumeKg : 0;
     return {
       week,
       label: `Week ${week + 1}`,
       short: `W${week + 1}`,
-      value: weekStats(week).volumeKg,
+      value: stats.volumeKg,
+      workouts: stats.workoutsDone,
+      deltaPct: prev > 0 ? ((stats.volumeKg - prev) / prev) * 100 : null,
     };
   });
 }
 
-export const nextSession = sessions.find((s) => s.status === "planned");
+export function consistency() {
+  let weeksInARow = 0;
+  for (let w = WEEKS - 1; w >= 0; w--) {
+    if (weekStats(w).workoutsDone > 0) weeksInARow++;
+    else break;
+  }
+  const finished = completedWeeksVolume(WEEKS);
+  const total = finished.reduce((t, p) => t + p.workouts, 0);
+  return {
+    weeksInARow,
+    perWeek: finished.length > 0 ? total / finished.length : 0,
+  };
+}
 
 export function recentSessions(count: number) {
   return sessions

@@ -3,7 +3,12 @@
 import { useId, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 
-export type LinePoint = { label: string; short: string; value: number };
+export type LinePoint = {
+  label: string;
+  short: string;
+  value: number;
+  note?: string;
+};
 
 type LineChartProps = { data: LinePoint[]; unit: string; title: string };
 
@@ -47,6 +52,7 @@ export function LineChart({ data, unit, title }: LineChartProps) {
   const n = data.length;
   if (n === 0) return null;
   const active = Math.min(hover ?? n - 1, n - 1);
+  const hasNotes = data.some((d) => d.note);
 
   const values = data.map((d) => d.value);
   const min = Math.min(...values);
@@ -89,7 +95,7 @@ export function LineChart({ data, unit, title }: LineChartProps) {
 
   return (
     <div>
-      <div className="relative pt-12">
+      <div className={`relative ${hasNotes ? "pt-[4.5rem]" : "pt-12"}`}>
         <div
           className="pointer-events-none absolute top-0 -translate-x-1/2 whitespace-nowrap rounded-control border border-border bg-card-elevated px-2.5 py-1.5 text-center"
           style={{ left: `${tipLeft}%` }}
@@ -98,6 +104,9 @@ export function LineChart({ data, unit, title }: LineChartProps) {
           <p className="text-sm font-semibold tabular-nums">
             {nf(data[active].value)} {unit}
           </p>
+          {data[active].note ? (
+            <p className="text-xs text-muted">{data[active].note}</p>
+          ) : null}
         </div>
 
         <svg
@@ -109,7 +118,9 @@ export function LineChart({ data, unit, title }: LineChartProps) {
           aria-valuemin={0}
           aria-valuemax={n - 1}
           aria-valuenow={active}
-          aria-valuetext={`${data[active].label}: ${nf(data[active].value)} ${unit}`}
+          aria-valuetext={`${data[active].label}: ${nf(data[active].value)} ${unit}${
+            data[active].note ? `, ${data[active].note}` : ""
+          }`}
           className="w-full touch-pan-y select-none rounded-control"
           onPointerDown={select}
           onPointerMove={select}
