@@ -14,8 +14,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 const variants: Record<ButtonVariant, string> = {
   // Lime is a filled shape with navy text. On light backgrounds an inset ring
   // keeps its edge visible (lime on white has almost no contrast).
-  primary:
-    "bg-accent text-accent-foreground ring-1 ring-inset ring-foreground/20 hover:bg-accent-hover dark:ring-0",
+  primary: "bg-accent text-accent-foreground hover:bg-accent-hover",
   secondary:
     "border border-border bg-card text-foreground hover:bg-card-elevated",
   ghost: "text-foreground hover:bg-card-elevated",
