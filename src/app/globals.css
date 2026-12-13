@@ -55,7 +55,7 @@
   --danger: #ff6b6b;
 
   --ring: #d8ff00;
-  --elevation-card: none;
+  --elevation-card: 0 0 #0000;
 }
 
 /* ---------- Tailwind-namen koppelen aan de variabelen ---------- */
